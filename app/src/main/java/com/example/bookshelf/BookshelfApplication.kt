@@ -2,7 +2,7 @@ package com.example.bookshelf
 
 import android.app.Application
 
-class BookshelfApp : Application() {
+class BookshelfApplication : Application() {
 
     lateinit var appContainer: AppContainer
         private set
