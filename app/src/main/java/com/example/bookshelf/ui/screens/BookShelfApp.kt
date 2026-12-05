@@ -21,6 +21,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.bookshelf.viewmodel.AppViewModelProvider
+import com.example.bookshelf.viewmodel.LibraryViewModel
 import com.example.bookshelf.viewmodel.SearchViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -72,7 +73,16 @@ fun BookshelfNav() {
                     onSave = { viewModel.saveBook(it) }
                 )
             }
-            composable(ROUTE_LIBRARY) { LibraryScreen() }
+            composable(ROUTE_LIBRARY) {
+                val viewModel: LibraryViewModel = viewModel(factory = AppViewModelProvider.Factory)
+                val books by viewModel.books.collectAsState()
+
+                LibraryScreen(
+                    books = books,
+                    onToggleCompleted = { id, completed -> viewModel.updateCompletedStatus(id, completed) },
+                    onDelete = { id -> viewModel.removeBook(id) }
+                )
+            }
         }
     }
 }
