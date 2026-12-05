@@ -82,7 +82,7 @@ private fun LibraryBookCard(
                         onCheckedChange = onToggleCompleted
                     )
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text(if (book.isCompleted) "Completed" else "Reading")
+                    Text(if (book.isCompleted) "Finished" else "Reading")
                 }
             }
             IconButton(onClick = onDelete) {
