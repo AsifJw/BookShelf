@@ -43,7 +43,7 @@ fun BookshelfNav() {
                     selected = currentRoute == ROUTE_SEARCH,
                     onClick = { navigateToTab(navController, ROUTE_SEARCH) },
                     icon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    label = { Text("Search") }
+                    label = { Text("Search Books") }
                 )
                 NavigationBarItem(
                     selected = currentRoute == ROUTE_LIBRARY,

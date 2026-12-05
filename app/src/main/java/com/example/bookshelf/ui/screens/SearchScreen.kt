@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardActions
@@ -53,7 +54,7 @@ fun SearchScreen(
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
-                label = { Text("Search books or authors") },
+                label = { Text("Find books or authors") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { onSearch(query) }),
@@ -67,7 +68,7 @@ fun SearchScreen(
         Spacer(modifier = Modifier.height(16.dp))
 
         when (uiState) {
-            SearchUiState.Idle -> CenteredMessage("Search for a title or author to get started.")
+            SearchUiState.Idle -> CenteredMessage("Search for the title of the book or the name of the author.")
             SearchUiState.Loading -> Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -76,7 +77,7 @@ fun SearchScreen(
             }
             is SearchUiState.Success -> {
                 if (uiState.books.isEmpty()) {
-                    CenteredMessage("No results found. Try a different search.")
+                    CenteredMessage("Results could not be found. Try again.")
                 } else {
                     LazyColumn(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(uiState.books, key = { it.id }) { book ->
@@ -101,7 +102,7 @@ fun SearchScreen(
                     )
                 }
                 Spacer(modifier = Modifier.height(12.dp))
-                Button(onClick = onRetry) { Text("Retry") }
+                Button(onClick = onRetry) { Text("Try again") }
             }
         }
     }
@@ -121,12 +122,16 @@ private fun BookResultCard(
     onSave: () -> Unit
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(book.title, style = MaterialTheme.typography.titleMedium)
-            Text(book.authorname, style = MaterialTheme.typography.bodyMedium)
-            Spacer(modifier = Modifier.height(8.dp))
-            Button(onClick = onSave, enabled = !isSaved) {
-                Text(if (isSaved) "Saved in Library" else "Add to Library")
+        Row(modifier = Modifier.padding(12.dp)) {
+            BookCover(coverUrl = book.coverUrl, title = book.title)
+            Spacer(modifier = Modifier.width(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(book.title, style = MaterialTheme.typography.titleMedium)
+                Text(book.authorname, style = MaterialTheme.typography.bodyMedium)
+                Spacer(modifier = Modifier.height(8.dp))
+                Button(onClick = onSave, enabled = !isSaved) {
+                    Text(if (isSaved) "Saved in the Library" else "Add to the Library")
+                }
             }
         }
     }
