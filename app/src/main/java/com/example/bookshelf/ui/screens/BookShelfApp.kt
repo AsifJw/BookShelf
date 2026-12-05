@@ -10,14 +10,22 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.example.bookshelf.viewmodel.AppViewModelProvider
+import com.example.bookshelf.viewmodel.SearchViewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 
 private const val ROUTE_SEARCH = "Find_books"
 private const val ROUTE_LIBRARY = "Saved_books"
@@ -51,7 +59,19 @@ fun BookshelfNav() {
             startDestination = ROUTE_SEARCH,
             modifier = Modifier.padding(innerPadding)
         ) {
-            composable(ROUTE_SEARCH) { SearchScreen() }
+            composable(ROUTE_SEARCH) {
+                val viewModel: SearchViewModel = viewModel(factory = AppViewModelProvider.Factory)
+                val uiState by viewModel.uiState.collectAsState()
+                val savedIds by viewModel.savedBookIds.collectAsState()
+
+                SearchScreen(
+                    uiState = uiState,
+                    savedIds = savedIds,
+                    onSearch = { viewModel.search(it) },
+                    onRetry = { viewModel.retry() },
+                    onSave = { viewModel.saveBook(it) }
+                )
+            }
             composable(ROUTE_LIBRARY) { LibraryScreen() }
         }
     }
